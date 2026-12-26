@@ -19,29 +19,46 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  bool _disposed = false;
+
   @override
   void initState() {
     super.initState();
     _boot();
   }
 
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   Future<void> _boot() async {
+    // Guard against unregistered services (e.g. in tests) so the splash
+    // screen degrades gracefully instead of throwing.
+    if (!sl.isRegistered<AdService>()) {
+      // In test/uninitialized environments, do nothing further.
+      return;
+    }
+
     await Future.delayed(const Duration(milliseconds: 500));
-    if (!mounted) return;
+    if (_disposed || !mounted) return;
+
     final adService = sl<AdService>();
 
     final started = DateTime.now();
-    while (!adService.isAppOpenAdLoaded &&
+    while (!_disposed && !adService.isAppOpenAdLoaded &&
         DateTime.now().difference(started).inSeconds < 5) {
       await Future.delayed(const Duration(milliseconds: 500));
+      if (_disposed) return;
     }
 
     adService.maybeShowAppOpenAd(
       onComplete: () async {
-        if (!mounted) return;
+        if (_disposed || !mounted) return;
         final firebase = sl<FirebaseService>();
         if (firebase.isSignedIn && !firebase.hasUsername) {
-          if (mounted) {
+          if (!_disposed && mounted) {
             await Navigator.of(context).pushReplacement(
               fadeRoute(ChooseCallsignScreen(
                 onComplete: () {
@@ -58,7 +75,7 @@ class _SplashScreenState extends State<SplashScreen> {
         if (firebase.isSignedIn &&
             firebase.hasDefaultUsername &&
             !(await firebase.callsignPromptCompleted)) {
-          if (mounted) {
+          if (!_disposed && mounted) {
             await Navigator.of(context).pushReplacement(
               fadeRoute(ChooseCallsignScreen(
                 onComplete: () async {
@@ -73,7 +90,7 @@ class _SplashScreenState extends State<SplashScreen> {
           return;
         }
 
-        if (mounted) replaceWithFade(context, const MainMenuScreen());
+        if (!_disposed && mounted) replaceWithFade(context, const MainMenuScreen());
       },
     );
   }
