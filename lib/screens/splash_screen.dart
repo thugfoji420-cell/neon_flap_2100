@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'package:neon_flap_2100/core/di/service_locator.dart';
-import 'package:neon_flap_2100/core/theme/app_theme.dart';
-import 'package:neon_flap_2100/routing/route_transitions.dart';
-import 'package:neon_flap_2100/screens/main_menu_screen.dart';
-import 'package:neon_flap_2100/services/ad_service.dart';
-import 'package:neon_flap_2100/widgets/animated_background.dart';
+import 'package:neon_flap1_game/core/di/service_locator.dart';
+import 'package:neon_flap1_game/core/theme/app_theme.dart';
+import 'package:neon_flap1_game/firebase/firebase_service.dart';
+import 'package:neon_flap1_game/routing/route_transitions.dart';
+import 'package:neon_flap1_game/screens/choose_callsign_screen.dart';
+import 'package:neon_flap1_game/screens/main_menu_screen.dart';
+import 'package:neon_flap1_game/services/ad_service.dart';
+import 'package:neon_flap1_game/widgets/animated_background.dart';
 
 /// First screen. Shows the logo, then plays the (at most one) App Open Ad and
 /// transitions to the main menu. Never blocks if the ad is unavailable.
@@ -35,7 +37,42 @@ class _SplashScreenState extends State<SplashScreen> {
     }
 
     adService.maybeShowAppOpenAd(
-      onComplete: () {
+      onComplete: () async {
+        if (!mounted) return;
+        final firebase = sl<FirebaseService>();
+        if (firebase.isSignedIn && !firebase.hasUsername) {
+          if (mounted) {
+            await Navigator.of(context).pushReplacement(
+              fadeRoute(ChooseCallsignScreen(
+                onComplete: () {
+                  if (mounted) {
+                    replaceWithFade(context, const MainMenuScreen());
+                  }
+                },
+              )),
+            );
+          }
+          return;
+        }
+
+        if (firebase.isSignedIn &&
+            firebase.hasDefaultUsername &&
+            !(await firebase.callsignPromptCompleted)) {
+          if (mounted) {
+            await Navigator.of(context).pushReplacement(
+              fadeRoute(ChooseCallsignScreen(
+                onComplete: () async {
+                  await firebase.setCallsignPromptCompleted();
+                  if (mounted) {
+                    replaceWithFade(context, const MainMenuScreen());
+                  }
+                },
+              )),
+            );
+          }
+          return;
+        }
+
         if (mounted) replaceWithFade(context, const MainMenuScreen());
       },
     );

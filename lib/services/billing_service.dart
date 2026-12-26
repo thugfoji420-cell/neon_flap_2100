@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
-import 'package:neon_flap_2100/models/store_product.dart';
-import 'package:neon_flap_2100/services/coin_service.dart';
+import 'package:neon_flap1_game/models/store_product.dart';
+import 'package:neon_flap1_game/services/coin_service.dart';
 
 /// Integrates Google Play Billing for the Coin Shop.
 ///

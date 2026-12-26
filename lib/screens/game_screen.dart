@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
 import 'package:flame/game.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-import 'package:neon_flap_2100/core/di/service_locator.dart';
-import 'package:neon_flap_2100/core/theme/app_theme.dart';
-import 'package:neon_flap_2100/game/game_controller.dart';
-import 'package:neon_flap_2100/game/neon_flap_game.dart';
-import 'package:neon_flap_2100/models/difficulty_config.dart';
-import 'package:neon_flap_2100/screens/reward_screen.dart';
-import 'package:neon_flap_2100/services/ad_service.dart';
-import 'package:neon_flap_2100/services/audio_service.dart';
-import 'package:neon_flap_2100/services/coin_service.dart';
-import 'package:neon_flap_2100/services/difficulty_service.dart';
-import 'package:neon_flap_2100/services/leaderboard_service.dart';
-import 'package:neon_flap_2100/services/owned_characters_service.dart';
-import 'package:neon_flap_2100/widgets/neon_button.dart';
+import 'package:neon_flap1_game/core/di/service_locator.dart';
+import 'package:neon_flap1_game/core/theme/app_theme.dart';
+import 'package:neon_flap1_game/game/game_controller.dart';
+import 'package:neon_flap1_game/game/neon_flap_game.dart';
+import 'package:neon_flap1_game/models/difficulty_config.dart';
+import 'package:neon_flap1_game/screens/reward_screen.dart';
+import 'package:neon_flap1_game/services/ad_service.dart';
+import 'package:neon_flap1_game/services/audio_service.dart';
+import 'package:neon_flap1_game/services/coin_service.dart';
+import 'package:neon_flap1_game/services/difficulty_service.dart';
+import 'package:neon_flap1_game/services/leaderboard_service.dart';
+import 'package:neon_flap1_game/services/owned_characters_service.dart';
+import 'package:neon_flap1_game/widgets/banner_ad_slot.dart';
+import 'package:neon_flap1_game/widgets/neon_button.dart';
 
 /// The gameplay screen: hosts the Flame game, the HUD overlay, the countdown
 /// and the in-game banner ad. On death it routes to the reward screen.
@@ -38,20 +38,27 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = GameController();
-    _controller.reset(DifficultyConfig.preset(widget.mode));
-    final owned = sl<OwnedCharactersService>();
-    _game = NeonFlapGame(
-      controller: _controller,
-      character: owned.selected,
-      difficulty: DifficultyService(widget.mode),
-    );
-    _controller.addListener(_onControllerChanged);
-    sl<AudioService>().stopMusic();
-    sl<AudioService>().playMusic(MusicTrack.game);
-    sl<AdService>().loadBanner();
-    sl<AdService>().loadInterstitialAd();
-    _startCountdown();
+    try {
+      _controller = GameController();
+      _controller.reset(DifficultyConfig.preset(widget.mode));
+      final owned = sl<OwnedCharactersService>();
+      _game = NeonFlapGame(
+        controller: _controller,
+        character: owned.selected,
+        difficulty: DifficultyService(widget.mode),
+      );
+      _controller.addListener(_onControllerChanged);
+      sl<AudioService>().stopMusic();
+      sl<AudioService>().playMusic(MusicTrack.game);
+      sl<AdService>().loadBanner();
+      sl<AdService>().loadInterstitialAd();
+      _game.loadFuture.then((_) => _startCountdown());
+    } catch (e) {
+      sl<AudioService>().stopMusic();
+      if (mounted) {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      }
+    }
   }
 
   void _startCountdown() {
@@ -142,7 +149,7 @@ class _GameScreenState extends State<GameScreen> {
                 IgnorePointer(
                   child: SafeArea(
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(10),
                       child: Column(
                         children: [
                           Row(
@@ -152,7 +159,7 @@ class _GameScreenState extends State<GameScreen> {
                                 animation: _controller,
                                 builder: (_, __) => Text(
                                   '${_controller.score}',
-                                  style: NeonTextStyle.title.copyWith(fontSize: 40),
+                                  style: NeonTextStyle.title.copyWith(fontSize: 32),
                                 ),
                               ),
                               AnimatedBuilder(
@@ -160,10 +167,10 @@ class _GameScreenState extends State<GameScreen> {
                                 builder: (_, __) => Row(
                                   children: [
                                     const Icon(Icons.circle,
-                                        size: 14, color: NeonPalette.yellow),
-                                    const SizedBox(width: 6),
+                                        size: 12, color: NeonPalette.yellow),
+                                    const SizedBox(width: 4),
                                     Text('${_controller.collectedCoins}',
-                                        style: NeonTextStyle.heading),
+                                        style: NeonTextStyle.heading.copyWith(fontSize: 18)),
                                   ],
                                 ),
                               ),
@@ -201,7 +208,7 @@ class _GameScreenState extends State<GameScreen> {
             ),
           ),
           // Banner ad below the game.
-          const _BannerAdSlot(),
+          const BannerAdSlot(),
         ],
       ),
     );
@@ -267,25 +274,3 @@ class HoloPausePanel extends StatelessWidget {
   }
 }
 
-class _BannerAdSlot extends StatelessWidget {
-  const _BannerAdSlot();
-
-  @override
-  Widget build(BuildContext context) {
-    final ads = sl<AdService>();
-    // Rebuild when the banner finishes loading/fails so it actually appears.
-    return AnimatedBuilder(
-      animation: ads,
-      builder: (_, __) {
-        final banner = ads.bannerAd;
-        if (banner == null) {
-          return const SizedBox.shrink();
-        }
-        return SizedBox(
-          height: 50,
-          child: AdWidget(ad: banner),
-        );
-      },
-    );
-  }
-}

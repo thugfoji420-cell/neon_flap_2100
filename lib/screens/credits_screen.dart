@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:neon_flap_2100/core/theme/app_theme.dart';
-import 'package:neon_flap_2100/widgets/animated_background.dart';
-import 'package:neon_flap_2100/widgets/neon_button.dart';
+import 'package:neon_flap1_game/core/theme/app_theme.dart';
+import 'package:neon_flap1_game/widgets/animated_background.dart';
+import 'package:neon_flap1_game/widgets/neon_button.dart';
 
 /// Credits / about screen. Shows game info and audio attributions.
 class CreditsScreen extends StatelessWidget {

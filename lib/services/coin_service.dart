@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:neon_flap_2100/core/constants/app_constants.dart';
-import 'package:neon_flap_2100/services/storage_service.dart';
+import 'package:neon_flap1_game/core/constants/app_constants.dart';
+import 'package:neon_flap1_game/services/storage_service.dart';
 
 /// Owns the player's permanent coin balance and best score.
 ///
@@ -49,5 +49,21 @@ class CoinService extends ChangeNotifier {
       await _storage.setInt(StorageKeys.bestScore, _bestScore);
       notifyListeners();
     }
+  }
+
+  /// Adopt a cloud value (used during Firebase bootstrap). Does not notify
+  /// listeners a second time because the caller chains these in setup.
+  Future<void> setFromCloud(int value) async {
+    if (value == _coins) return;
+    _coins = value;
+    await _storage.setInt(StorageKeys.coins, _coins);
+    notifyListeners();
+  }
+
+  Future<void> setBestScoreFromCloud(int value) async {
+    if (value == _bestScore) return;
+    _bestScore = value;
+    await _storage.setInt(StorageKeys.bestScore, _bestScore);
+    notifyListeners();
   }
 }

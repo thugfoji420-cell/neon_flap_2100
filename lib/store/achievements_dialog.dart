@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:neon_flap_2100/core/di/service_locator.dart';
-import 'package:neon_flap_2100/core/theme/app_theme.dart';
-import 'package:neon_flap_2100/services/achievement_service.dart';
-import 'package:neon_flap_2100/store/characters_data.dart';
-import 'package:neon_flap_2100/widgets/neon_button.dart';
+import 'package:neon_flap1_game/core/di/service_locator.dart';
+import 'package:neon_flap1_game/core/theme/app_theme.dart';
+import 'package:neon_flap1_game/services/achievement_service.dart';
+import 'package:neon_flap1_game/store/characters_data.dart';
+import 'package:neon_flap1_game/widgets/neon_button.dart';
 
 Future<void> showAchievementsDialog(BuildContext context) {
   return showDialog(

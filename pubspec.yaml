@@ -1,4 +1,4 @@
-name: neon_flap_2100
+name: neon_flap1_game
 description: "Neon Flap 2100 - A futuristic cyberpunk arcade flapper built with Flutter & Flame."
 publish_to: "none"
 version: 1.0.0+1
@@ -20,8 +20,10 @@ dependencies:
   google_mobile_ads: ^9.0.0
   in_app_purchase: ^3.2.0
   url_launcher: ^6.3.1
-  flutter_facebook_auth: ^7.0.0
   http: ^1.2.0
+  firebase_core: ^3.13.0
+  firebase_auth: ^5.5.0
+  cloud_firestore: ^5.6.0
 
 dev_dependencies:
   flutter_test:

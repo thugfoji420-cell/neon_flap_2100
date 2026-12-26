@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:neon_flap_2100/core/theme/app_theme.dart';
+import 'package:neon_flap1_game/core/theme/app_theme.dart';
 
 /// A translucent holographic panel with a glowing neon border. Used to frame
 /// content on the menus and dialogs.

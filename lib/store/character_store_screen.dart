@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:neon_flap_2100/core/di/service_locator.dart';
-import 'package:neon_flap_2100/core/theme/app_theme.dart';
-import 'package:neon_flap_2100/core/utils/neon_paint.dart';
-import 'package:neon_flap_2100/models/character.dart';
-import 'package:neon_flap_2100/services/audio_service.dart';
-import 'package:neon_flap_2100/services/coin_service.dart';
-import 'package:neon_flap_2100/services/owned_characters_service.dart';
-import 'package:neon_flap_2100/services/achievement_service.dart';
-import 'package:neon_flap_2100/store/characters_data.dart';
-import 'package:neon_flap_2100/widgets/animated_background.dart';
+import 'package:neon_flap1_game/core/di/service_locator.dart';
+import 'package:neon_flap1_game/core/theme/app_theme.dart';
+import 'package:neon_flap1_game/core/utils/neon_paint.dart';
+import 'package:neon_flap1_game/models/character.dart';
+import 'package:neon_flap1_game/services/audio_service.dart';
+import 'package:neon_flap1_game/services/coin_service.dart';
+import 'package:neon_flap1_game/services/owned_characters_service.dart';
+import 'package:neon_flap1_game/services/achievement_service.dart';
+import 'package:neon_flap1_game/store/characters_data.dart';
+import 'package:neon_flap1_game/widgets/animated_background.dart';
+import 'package:neon_flap1_game/widgets/banner_ad_slot.dart';
 
 /// Premium Character Store: 15 pilots with escalating stats. Tap to unlock
 /// (spends coins) or equip (if owned). Always reflects the persisted balance.
@@ -62,6 +63,8 @@ class CharacterStoreScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               NeonBackButton(label: 'BACK', onPressed: () => Navigator.pop(context)),
+              const SizedBox(height: 12),
+              const BannerAdSlot(),
               const SizedBox(height: 16),
             ],
           ),

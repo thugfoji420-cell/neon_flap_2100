@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'package:flame/components.dart';
 
-import 'package:neon_flap_2100/core/theme/app_theme.dart';
-import 'package:neon_flap_2100/core/utils/neon_paint.dart';
+import 'package:neon_flap1_game/core/theme/app_theme.dart';
+import 'package:neon_flap1_game/core/utils/neon_paint.dart';
 
 /// Procedurally drawn cyberpunk city: gradient sky, twinkling stars, two
 /// parallax skyline layers and a perspective grid floor. Scrolling offsets are

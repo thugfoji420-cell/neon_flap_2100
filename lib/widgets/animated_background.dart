@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:neon_flap_2100/core/theme/app_theme.dart';
+import 'package:neon_flap1_game/core/theme/app_theme.dart';
 
 /// Animated cyberpunk backdrop: a drifting perspective grid plus a slow pulse
 /// of neon colour. Reused by every menu for a cohesive premium feel.

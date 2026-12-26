@@ -2,10 +2,18 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:neon_flap_2100/core/di/service_locator.dart';
-import 'package:neon_flap_2100/app.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import 'package:neon_flap1_game/core/di/service_locator.dart';
+import 'package:neon_flap1_game/app.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runZonedGuarded<void>(() async {
     WidgetsFlutterBinding.ensureInitialized();
 
@@ -24,7 +32,7 @@ void main() {
       return;
     }
 
-    runApp(const NeonFlapApp());
+    runApp(const MyApp());
   }, (error, stack) => _showFatalError(error, stack));
 }
 

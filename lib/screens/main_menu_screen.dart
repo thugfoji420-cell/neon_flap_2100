@@ -1,23 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:neon_flap_2100/core/di/service_locator.dart';
-import 'package:neon_flap_2100/core/theme/app_theme.dart';
-import 'package:neon_flap_2100/routing/route_transitions.dart';
-import 'package:neon_flap_2100/screens/game_screen.dart';
-import 'package:neon_flap_2100/services/audio_service.dart';
-import 'package:neon_flap_2100/services/coin_service.dart';
-import 'package:neon_flap_2100/services/owned_characters_service.dart';
-import 'package:neon_flap_2100/services/ad_service.dart';
-import 'package:neon_flap_2100/store/achievements_dialog.dart';
-import 'package:neon_flap_2100/store/leaderboard_dialog.dart';
-import 'package:neon_flap_2100/screens/facebook_dialogs.dart';
-import 'package:neon_flap_2100/settings/settings_screen.dart';
-import 'package:neon_flap_2100/store/character_store_screen.dart';
-import 'package:neon_flap_2100/store/coin_shop_screen.dart';
-import 'package:neon_flap_2100/widgets/animated_background.dart';
-import 'package:neon_flap_2100/widgets/difficulty_selector.dart';
-import 'package:neon_flap_2100/widgets/neon_button.dart';
+import 'package:neon_flap1_game/core/di/service_locator.dart';
+import 'package:neon_flap1_game/core/theme/app_theme.dart';
+import 'package:neon_flap1_game/firebase/firebase_service.dart';
+import 'package:neon_flap1_game/routing/route_transitions.dart';
+import 'package:neon_flap1_game/screens/game_screen.dart';
+import 'package:neon_flap1_game/services/audio_service.dart';
+import 'package:neon_flap1_game/services/coin_service.dart';
+import 'package:neon_flap1_game/services/owned_characters_service.dart';
+import 'package:neon_flap1_game/services/ad_service.dart';
+import 'package:neon_flap1_game/store/achievements_dialog.dart';
+import 'package:neon_flap1_game/store/leaderboard_dialog.dart';
+import 'package:neon_flap1_game/settings/settings_screen.dart';
+import 'package:neon_flap1_game/store/character_store_screen.dart';
+import 'package:neon_flap1_game/store/coin_shop_screen.dart';
+import 'package:neon_flap1_game/store/daily_reward_dialog.dart';
+import 'package:neon_flap1_game/widgets/animated_background.dart';
+import 'package:neon_flap1_game/widgets/banner_ad_slot.dart';
+import 'package:neon_flap1_game/widgets/difficulty_selector.dart';
+import 'package:neon_flap1_game/widgets/neon_button.dart';
 
 class MainMenuScreen extends StatefulWidget {
   const MainMenuScreen({super.key});
@@ -101,6 +103,16 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                           style: NeonTextStyle.label,
                         ),
                       ),
+                      const SizedBox(height: 4),
+                      AnimatedBuilder(
+                        animation: sl<FirebaseService>(),
+                        builder: (_, __) => Text(
+                          'CALLSIGN: ${sl<FirebaseService>().username.toUpperCase()}',
+                          style: NeonTextStyle.label.copyWith(
+                            color: NeonPalette.cyan,
+                          ),
+                        ),
+                      ),
                       const Spacer(),
                       NeonButton(
                           label: 'PLAY',
@@ -123,18 +135,8 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                           label: 'SETTINGS',
                           onPressed: () =>
                               pushWithFade(context, const SettingsScreen())),
-                      const SizedBox(height: 12),
-                      NeonButton(
-                        label: 'FACEBOOK LOGIN',
-                        color: const Color(0xFF1877F2),
-                        fontSize: 15,
-                        onPressed: () {
-                          sl<AudioService>().playSfx(Sfx.buttonClick);
-                          showFacebookLoginDialog(context);
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
+                       const SizedBox(height: 12),
+                       Row(
                         children: [
                           Expanded(
                             child: NeonButton(
@@ -163,11 +165,23 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                       ),
                       const SizedBox(height: 12),
                       NeonButton(
+                        label: 'DAILY REWARDS',
+                        color: NeonPalette.yellow,
+                        fontSize: 15,
+                        onPressed: () {
+                          sl<AudioService>().playSfx(Sfx.buttonClick);
+                          showDailyRewardDialog(context);
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      NeonButton(
                         label: 'EXIT',
                         color: NeonPalette.red,
                         fontSize: 15,
                         onPressed: _exit,
                       ),
+                      const SizedBox(height: 16),
+                      const BannerAdSlot(),
                     ],
                   ),
                 ),

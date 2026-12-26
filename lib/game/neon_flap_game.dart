@@ -1,23 +1,24 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flame/extensions.dart';
 import 'package:flame/game.dart';
 
-import 'package:neon_flap_2100/core/constants/game_constants.dart';
-import 'package:neon_flap_2100/core/di/service_locator.dart';
-import 'package:neon_flap_2100/core/theme/app_theme.dart';
-import 'package:neon_flap_2100/game/components/background.dart';
-import 'package:neon_flap_2100/game/components/coin.dart';
-import 'package:neon_flap_2100/game/components/glow_particle.dart';
-import 'package:neon_flap_2100/game/components/obstacle.dart';
-import 'package:neon_flap_2100/game/components/player.dart';
-import 'package:neon_flap_2100/game/components/pipes.dart';
-import 'package:neon_flap_2100/game/game_controller.dart';
-import 'package:neon_flap_2100/models/character.dart';
-import 'package:neon_flap_2100/services/audio_service.dart';
-import 'package:neon_flap_2100/services/coin_service.dart';
-import 'package:neon_flap_2100/services/difficulty_service.dart';
-import 'package:neon_flap_2100/services/vibration_service.dart';
+import 'package:neon_flap1_game/core/constants/game_constants.dart';
+import 'package:neon_flap1_game/core/di/service_locator.dart';
+import 'package:neon_flap1_game/core/theme/app_theme.dart';
+import 'package:neon_flap1_game/game/components/background.dart';
+import 'package:neon_flap1_game/game/components/coin.dart';
+import 'package:neon_flap1_game/game/components/glow_particle.dart';
+import 'package:neon_flap1_game/game/components/obstacle.dart';
+import 'package:neon_flap1_game/game/components/player.dart';
+import 'package:neon_flap1_game/game/components/pipes.dart';
+import 'package:neon_flap1_game/game/game_controller.dart';
+import 'package:neon_flap1_game/models/character.dart';
+import 'package:neon_flap1_game/services/audio_service.dart';
+import 'package:neon_flap1_game/services/coin_service.dart';
+import 'package:neon_flap1_game/services/difficulty_service.dart';
+import 'package:neon_flap1_game/services/vibration_service.dart';
 
 /// The main Flame game. Owns the world, the spawn/object-pool system, the
 /// dynamic difficulty application and all collision/scoring rules. The Flutter
@@ -33,7 +34,7 @@ class NeonFlapGame extends FlameGame {
   final Character character;
   final DifficultyService difficulty;
 
-  late Player player;
+  Player? player;
   late CityBackground bg;
   late Ground ground;
 
@@ -48,6 +49,7 @@ class NeonFlapGame extends FlameGame {
   double _currentGap = GameConstants.pipeGap;
   int _colorIndex = 0;
   double _shakeTime = 0;
+  bool _pipeZigZag = false;
   final Random _rnd = Random();
 
   @override
@@ -55,20 +57,19 @@ class NeonFlapGame extends FlameGame {
     await super.onLoad();
 
     playerX = size.x * 0.28;
-    groundHeight = max(40, size.y * 0.08);
+    groundHeight = max(30, size.y * 0.06);
 
     bg = CityBackground(worldSize: size);
     ground = Ground(worldSize: size, height: groundHeight);
     add(bg);
 
     player = Player(character: character);
-    player.position = Vector2(playerX, size.y * 0.45);
-    player.frozen = true;
-    add(player);
+    player!.position = Vector2(playerX, size.y * 0.45);
+    player!.frozen = true;
+    add(player!);
 
     add(ground);
 
-    // Pre-allocate pooled objects (object pooling for 60 FPS).
     for (var i = 0; i < GameConstants.maxPipePool; i++) {
       final p = PipePair();
       p.recycle();
@@ -85,23 +86,25 @@ class NeonFlapGame extends FlameGame {
       _obstaclePool.add(o);
       add(o);
     }
-
-    controller.startCountdown();
+    _loadCompleter.complete();
   }
 
-  /// Called by the UI after the countdown finishes.
-  void startPlay() {
-    player.frozen = false;
-    controller.beginPlay();
-  }
+  final Completer<void> _loadCompleter = Completer<void>();
+  Future<void> get loadFuture => _loadCompleter.future;
 
   /// Tap / input handler invoked by the UI.
   void flap() {
-    if (controller.phase != GamePhase.playing || player.dead) return;
-    player.flap();
+    if (controller.phase != GamePhase.playing || player == null || player!.dead) return;
+    player!.flap();
     controller.addFlap();
     sl<AudioService>().playSfx(Sfx.tap);
     sl<VibrationService>().selection();
+  }
+
+  void startPlay() {
+    if (player == null) return;
+    player!.frozen = false;
+    controller.beginPlay();
   }
 
   @override
@@ -154,14 +157,15 @@ class NeonFlapGame extends FlameGame {
   }
 
   void _updateCoins(double dt) {
+    if (player == null) return;
     final attractR = 24 + 70 * character.stats.coinAttraction;
     for (final c in _coinPool) {
       if (!c.active) continue;
       // Magnet: pull nearby coins toward the player.
-      final dist = (c.position - player.position).length;
+      final dist = (c.position - player!.position).length;
       if (dist < attractR) {
         final f = (dt * (1 - dist / attractR) * 6).clamp(0.0, 1.0);
-        c.magnetize(player.position, f);
+        c.magnetize(player!.position, f);
       } else {
         c.update(dt);
       }
@@ -217,6 +221,8 @@ class NeonFlapGame extends FlameGame {
     final maxY = worldHeight - groundHeight - gap / 2 - margin;
     final centerY = minY + _rnd.nextDouble() * (maxY - minY);
     final score = controller.score;
+    final bottomOffset = _pipeZigZag ? 55.0 : 0.0;
+    _pipeZigZag = !_pipeZigZag;
 
     final pipe = _acquirePipe();
     if (pipe != null) {
@@ -227,17 +233,19 @@ class NeonFlapGame extends FlameGame {
         speed: _speed,
         worldHeight: worldHeight,
         color: color,
+        bottomOffsetX: bottomOffset,
       );
     }
 
     // Coins ride through the gap for satisfying collection lines.
     final coinCount = 1 + _rnd.nextInt(3);
+    final coinX = size.x + GameConstants.pipeWidth + 30 + bottomOffset * 0.5;
     for (var i = 0; i < coinCount; i++) {
       final coin = _acquireCoin();
       if (coin == null) break;
       coin.spawn(
         position: Vector2(
-          size.x + GameConstants.pipeWidth + 60 + i * 40,
+          coinX + i * 40,
           centerY,
         ),
         speed: _speed,
@@ -283,16 +291,17 @@ class NeonFlapGame extends FlameGame {
   }
 
   void _checkCollisions() {
-    final pc = Offset(player.position.x, player.position.y);
-    final pr = player.hitboxRadius;
+    if (player == null) return;
+    final pc = Offset(player!.position.x, player!.position.y);
+    final pr = player!.hitboxRadius;
 
     // Ceiling clamp.
-    if (player.position.y - pr < 0) {
-      player.position.y = pr;
-      if (player.velocityY < 0) player.velocityY = 0;
+    if (player!.position.y - pr < 0) {
+      player!.position.y = pr;
+      if (player!.velocityY < 0) player!.velocityY = 0;
     }
     // Ground = death.
-    if (player.position.y + pr >= worldHeight - groundHeight) {
+    if (player!.position.y + pr >= worldHeight - groundHeight) {
       _die();
       return;
     }
@@ -314,7 +323,7 @@ class NeonFlapGame extends FlameGame {
     // Coin pickups.
     for (final c in _coinPool) {
       if (!c.active) continue;
-      final d = (c.position - player.position).length;
+      final d = (c.position - player!.position).length;
       if (d < pr + c.size.x * 0.4) {
         c.recycle();
         controller.addCollectedCoins(c.value);
@@ -331,13 +340,13 @@ class NeonFlapGame extends FlameGame {
   }
 
   void _die() {
-    if (player.dead) return;
-    player.dead = true;
-    player.frozen = true;
+    if (player == null || player!.dead) return;
+    player!.dead = true;
+    player!.frozen = true;
     sl<AudioService>().playSfx(Sfx.gameOver);
     sl<VibrationService>().heavy();
     add(GlowBurst(
-      position: player.position.clone(),
+      position: player!.position.clone(),
       color: character.primary,
       count: 20,
       maxSpeed: 240,

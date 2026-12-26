@@ -26,11 +26,11 @@ class AppConstants {
 
   /// Base URL used for the privacy / terms documents required by the stores.
   static const String privacyPolicyUrl =
-      'https://thugfoji420-cell.github.io/neon_flap_2100/';
+      'https://thugfoji420-cell.github.io/floppy-bird/';
   static const String termsOfServiceUrl =
-      'https://thugfoji420-cell.github.io/neon_flap_2100/terms';
+      'https://thugfoji420-cell.github.io/floppy-bird/terms';
   static const String dataDeletionUrl =
-      'https://thugfoji420-cell.github.io/neon_flap_2100/data-deletion.html';
+      'https://thugfoji420-cell.github.io/floppy-bird/data-deletion.html';
 }
 
 /// Keys used for persistent local storage (SharedPreferences).
@@ -47,9 +47,6 @@ class StorageKeys {
   static const String playerStats = 'nf_player_stats';
   static const String achievementProgress = 'nf_achievement_progress';
   static const String leaderboard = 'nf_leaderboard';
-  static const String facebookUserId = 'nf_facebook_user_id';
-  static const String facebookUserName = 'nf_facebook_user_name';
-  static const String facebookUserEmail = 'nf_facebook_user_email';
-  static const String facebookAccessToken = 'nf_facebook_access_token';
-  static const String facebookSyncTimestamp = 'nf_facebook_sync_timestamp';
+  static const String completedGames = 'nf_completed_games';
+  static const String lastInterstitialGame = 'nf_last_interstitial_game';
 }

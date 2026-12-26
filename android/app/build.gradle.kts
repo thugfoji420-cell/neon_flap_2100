@@ -1,10 +1,11 @@
 plugins {
     id("com.android.application")
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.gms.google-services")
 }
 
 android {
-    namespace = "com.neonflap.game"
+    namespace = "com.neonflap1.game"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -14,12 +15,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.neonflap.game"
+        applicationId = "com.neonflap1.game"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["applicationName"] = "com.neonflap.game.NeonFlapApplication"
     }
 
     signingConfigs {
@@ -52,4 +52,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    implementation(platform("com.google.firebase:firebase-bom:34.16.0"))
+    implementation("com.google.firebase:firebase-analytics")
 }

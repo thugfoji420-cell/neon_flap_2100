@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
-import 'package:neon_flap_2100/core/theme/app_theme.dart';
-import 'package:neon_flap_2100/routing/app_routes.dart';
-import 'package:neon_flap_2100/screens/main_menu_screen.dart';
-import 'package:neon_flap_2100/screens/splash_screen.dart';
-import 'package:neon_flap_2100/settings/settings_screen.dart';
-import 'package:neon_flap_2100/store/character_store_screen.dart';
-import 'package:neon_flap_2100/store/coin_shop_screen.dart';
+import 'package:neon_flap1_game/core/theme/app_theme.dart';
+import 'package:neon_flap1_game/routing/app_routes.dart';
+import 'package:neon_flap1_game/screens/main_menu_screen.dart';
+import 'package:neon_flap1_game/screens/splash_screen.dart';
+import 'package:neon_flap1_game/settings/settings_screen.dart';
+import 'package:neon_flap1_game/store/character_store_screen.dart';
+import 'package:neon_flap1_game/store/coin_shop_screen.dart';
+
+/// `MyApp` is the public entry-point name used by [main]. It is an alias of
+/// [NeonFlapApp] so the root widget can be referenced consistently.
+typedef MyApp = NeonFlapApp;
 
 /// Root application widget. Configures the cyberpunk theme and declarative
 /// named routes for every screen.

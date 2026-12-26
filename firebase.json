@@ -1,0 +1,25 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "neon-flap-2100-9d76b",
+          "appId": "1:524772948119:android:b0f310ea492a0c434251d2",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "neon-flap-2100-9d76b",
+          "configurations": {
+            "android": "1:524772948119:android:b0f310ea492a0c434251d2"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

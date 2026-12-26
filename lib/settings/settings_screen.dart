@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:neon_flap_2100/core/constants/app_constants.dart';
-import 'package:neon_flap_2100/core/di/service_locator.dart';
-import 'package:neon_flap_2100/core/theme/app_theme.dart';
-import 'package:neon_flap_2100/routing/route_transitions.dart';
-import 'package:neon_flap_2100/screens/credits_screen.dart';
-import 'package:neon_flap_2100/services/audio_service.dart';
-import 'package:neon_flap_2100/services/coin_service.dart';
-import 'package:neon_flap_2100/services/owned_characters_service.dart';
-import 'package:neon_flap_2100/services/settings_service.dart';
-import 'package:neon_flap_2100/services/storage_service.dart';
-import 'package:neon_flap_2100/store/character_store_screen.dart';
-import 'package:neon_flap_2100/widgets/animated_background.dart';
+import 'package:neon_flap1_game/core/constants/app_constants.dart';
+import 'package:neon_flap1_game/core/di/service_locator.dart';
+import 'package:neon_flap1_game/core/theme/app_theme.dart';
+import 'package:neon_flap1_game/firebase/firebase_service.dart';
+import 'package:neon_flap1_game/firebase/change_callsign_dialog.dart';
+import 'package:neon_flap1_game/routing/route_transitions.dart';
+import 'package:neon_flap1_game/screens/credits_screen.dart';
+import 'package:neon_flap1_game/services/audio_service.dart';
+import 'package:neon_flap1_game/services/coin_service.dart';
+import 'package:neon_flap1_game/services/owned_characters_service.dart';
+import 'package:neon_flap1_game/services/settings_service.dart';
+import 'package:neon_flap1_game/services/storage_service.dart';
+import 'package:neon_flap1_game/store/character_store_screen.dart';
+import 'package:neon_flap1_game/widgets/animated_background.dart';
 
 /// Settings: volume sliders, vibration, reset progress and legal links.
 class SettingsScreen extends StatelessWidget {
@@ -108,12 +110,18 @@ class SettingsScreen extends StatelessWidget {
                        label: 'CREDITS',
                        onTap: () => pushWithFade(context, const CreditsScreen()),
                      ),
-                    const SizedBox(height: 12),
-                    _LinkRow(
-                      label: 'RESET PROGRESS',
-                      danger: true,
-                      onTap: () => _reset(context),
-                    ),
+                      const SizedBox(height: 12),
+                      _LinkRow(
+                        label:
+                            'CALLSIGN: ${sl<FirebaseService>().username.toUpperCase()}',
+                        onTap: () => showChangeCallsignDialog(context),
+                      ),
+                      const SizedBox(height: 12),
+                      _LinkRow(
+                        label: 'RESET PROGRESS',
+                        danger: true,
+                        onTap: () => _reset(context),
+                      ),
                     const Spacer(),
                     Center(
                       child: NeonBackButton(
